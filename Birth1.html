@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;500;700&display=swap');
+
+        :root {
+            --primary: #ff8fa3;
+            --secondary: #c77dff;
+            --bg-gradient: linear-gradient(135deg, #ffe0e9 0%, #e0c3fc 100%);
+            --dark-bg: #2b102f;
+            --text-color: #5a3e5c;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            height: 100vh;
+            overflow: hidden;
+            color: var(--text-color);
+            transition: background 1s ease;
+        }
+
+        /* --- Background Floating Elements --- */
+        .floating-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .float-item {
+            position: absolute;
+            bottom: -50px;
+            animation: floatUp 15s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Main Container --- */
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        /* --- Screens --- */
+        .screen {
+            position: absolute;
+            width: 90%;
+            max-width: 400px;
+            background: var(--card-bg);
+            padding: 40px 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(166, 119, 199, 0.2);
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.9) translateY(20px);
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: none; /* Hidden by default */
+        }
+
+        .screen.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: all;
+            display: block;
+        }
+
+        .screen.exit {
+            opacity: 0;
+            transform: scale(1.1) translateY(-20px);
+            display: block;
+        }
+
+        /* --- Typography --- */
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            color: #775a7a;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 143, 163, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            outline: none;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 143, 163, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #888;
+            margin-left: 10px;
+            box-shadow: none;
+        }
+
+        /* --- Specific Screen Styles --- */
+
+        /* Screen 3: Countdown */
+        .timer {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            font-variant-numeric: tabular-nums;
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .time-box span { display: block; font-size: 0.8rem; color: #999; font-weight: 400;}
+
+        /* Screen 5: Lights */
+        body.lights-on {
+            background: var(--dark-bg);
+        }
+        
+        /* The glowing string of lights */
+        .light-string {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            display: flex;
+            justify-content: space-around;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        
+        .bulb {
+            width: 15px;
+            height: 25px;
+            border-radius: 50%;
+            background: #444;
+            position: relative;
+        }
+        
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #222;
+        }
+
+        body.lights-on .light-string { opacity: 1; top: 0;}
+        body.lights-on .bulb:nth-child(odd) { background: #ffeb3b; box-shadow: 0 5px 20px #ffeb3b; animation: glow 1s infinite alternate; }
+        body.lights-on .bulb:nth-child(even) { background: #ff0055; box-shadow: 0 5px 20px #ff0055; animation: glow 1.2s infinite alternate-reverse; }
+
+        @keyframes glow { to { opacity: 0.5; transform: scale(0.9); } }
+
+        /* Screen 6: Celebration */
+        .celebration-text {
+            transform: rotate(-5deg);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            font-size: 3rem;
+        }
+        
+        /* Bunting Flags */
+        .bunting {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            opacity: 0;
+            transition: top 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .flag {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid;
+            margin: 0 2px;
+        }
+        .bunting.drop { opacity: 1; top: 100px; }
+
+        /* Balloons */
+        .balloon-container {
+            position: absolute;
+            bottom: -150px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            z-index: 2;
+        }
+        .balloon {
+            width: 60px;
+            height: 75px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: relative;
+            animation: none;
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 40px;
+            background: rgba(255,255,255,0.5);
+        }
+        .fly-up { animation: floatBalloon 5s ease-out forwards; }
+        
+        @keyframes floatBalloon {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-120vh); }
+        }
+
+        /* --- Canvas Confetti --- */
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* --- Helper Classes --- */
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <div class="floating-container" id="bg-floater">
+        </div>
+
+    <div class="light-string">
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div>
+    </div>
+
+    <div class="bunting" id="bunting">
+        </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div id="app">
+
+        <section class="screen active" id="s1">
+            <h1>Hey... ✨</h1>
+            <p>Do you wanna see what I made for you?</p>
+            <button class="btn" onclick="nextScreen(2)">Yes! 🎉</button>
+            <button class="btn btn-secondary" onclick="alert('Wrong answer! Try again 😜')">No</button>
+        </section>
+
+        <section class="screen" id="s2">
+            <h1>Happy Birthday!</h1>
+            <h2 id="name-display">[Name]</h2>
+            <p>You mean more to me than words can ever explain 💖</p>
+            <button class="btn" onclick="nextScreen(3)">Let’s Celebrate 🎂</button>
+        </section>
+
+        <section class="screen" id="s3">
+            <h2>Counting down...</h2>
+            <p>To your special moment 🎉</p>
+            <div class="timer">
+                <div class="time-box"><div id="cd-h">00</div><span>Hrs</span></div> :
+                <div class="time-box"><div id="cd-m">00</div><span>Mins</span></div> :
+                <div class="time-box"><div id="cd-s">05</div><span>Secs</span></div>
+            </div>
+        </section>
+
+        <section class="screen" id="s4">
+            <h1>Ready? 💕</h1>
+            <p>Something magical is about to unfold...</p>
+            <button class="btn" onclick="nextScreen(5)">Let's Go! ✨</button>
+        </section>
+
+        <section class="screen" id="s5">
+            <h1>Set the mood 🎊</h1>
+            <p>It's a bit dark... can you help me?</p>
+            <button class="btn" onclick="triggerLights()">Turn on Lights 💡</button>
+        </section>
+
+        <section class="screen" id="s6">
+            <h1 class="celebration-text">HAPPY BIRTHDAY!</h1>
+            <p style="color:white; opacity:0.8;">Make a wish! 🎂</p>
+            <div style="font-size: 3rem; margin-top: 20px;">🍰</div>
+        </section>
+
+    </div>
+
+    <div class="balloon-container" id="balloon-container">
+        <div class="balloon" style="background:#ff8fa3"></div>
+        <div class="balloon" style="background:#c77dff"></div>
+        <div class="balloon" style="background:#ffeb3b"></div>
+        <div class="balloon" style="background:#80deea"></div>
+        <div class="balloon" style="background:#ff8fa3"></div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        // --- CONFIGURATION ---
+        const NAME = "Seema"; // CHANGE THIS NAME
+        
+        // --- DOM Elements ---
+        const screens = [
+            document.getElementById('s1'),
+            document.getElementById('s2'),
+            document.getElementById('s3'),
+            document.getElementById('s4'),
+            document.getElementById('s5'),
+            document.getElementById('s6')
+        ];
+        const nameDisplay = document.getElementById('name-display');
+        const music = document.getElementById('bg-music');
+        const balloonContainer = document.getElementById('balloon-container');
+
+        // Initialize Name
+        nameDisplay.innerText = NAME;
+
+        // --- Background Floating Elements ---
+        const bgContainer = document.getElementById('bg-floater');
+        const shapes = ['❤️', '✨', '🌸', '🧁'];
+        
+        for (let i = 0; i < 15; i++) {
+            let div = document.createElement('div');
+            div.classList.add('float-item');
+            div.innerText = shapes[Math.floor(Math.random() * shapes.length)];
+            div.style.left = Math.random() * 100 + 'vw';
+            div.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            div.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            div.style.animationDelay = (Math.random() * 5) + 's';
+            bgContainer.appendChild(div);
+        }
+
+        // --- Navigation Logic ---
+        function nextScreen(n) {
+            // Audio trigger on first interaction
+            if(n === 2) {
+                music.volume = 0.3;
+                music.play().catch(e => console.log("Audio requires interaction first"));
+            }
+
+            // Transition
+            const current = screens.findIndex(s => s.classList.contains('active'));
+            if(current !== -1) {
+                screens[current].classList.remove('active');
+                screens[current].classList.add('exit');
+                
+                setTimeout(() => {
+                    screens[current].classList.remove('exit'); // Clean up
+                    screens[current].style.display = 'none'; // Ensure it's gone
+                    
+                    const next = screens[n-1];
+                    next.style.display = 'block'; // Make visible for transition
+                    // Small delay to allow display:block to apply before adding opacity class
+                    setTimeout(() => {
+                        next.classList.add('active');
+                    }, 50);
+
+                    // If going to countdown screen
+                    if (n === 3) startCountdown();
+                }, 500);
+            }
+        }
+
+        // --- Countdown Logic ---
+        function startCountdown() {
+            let timeLeft = 5;
+            const elSec = document.getElementById('cd-s');
+            
+            const timer = setInterval(() => {
+                timeLeft--;
+                elSec.innerText = '0' + timeLeft;
+                
+                if(timeLeft <= 0) {
+                    clearInterval(timer);
+                    nextScreen(4);
+                }
+            }, 1000);
+        }
+
+        // --- Decorate & Celebration Logic ---
+        function triggerLights() {
+            // 1. Darken Background
+            document.body.classList.add('lights-on');
+            
+            // 2. Confetti Burst
+            fireConfetti();
+
+            // 3. Wait a moment then go to celebration
+            setTimeout(() => {
+                nextScreen(6);
+                triggerCelebration();
+            }, 2000);
+        }
+
+        function triggerCelebration() {
+            // Drop Bunting
+            const bunting = document.getElementById('bunting');
+            const colors = ['#ff8fa3', '#c77dff', '#ffeb3b', '#80deea'];
+            
+            // Create flags dynamically
+            for(let i=0; i<15; i++) {
+                let flag = document.createElement('div');
+                flag.classList.add('flag');
+                flag.style.borderTopColor = colors[i % colors.length];
+                bunting.appendChild(flag);
+            }
+            setTimeout(() => bunting.classList.add('drop'), 100);
+
+            // Fly Balloons
+            const balloons = document.querySelectorAll('.balloon');
+            balloons.forEach((b, index) => {
+                setTimeout(() => {
+                    b.classList.add('fly-up');
+                }, index * 200);
+            });
+
+            // Continuous Confetti
+            setInterval(fireConfetti, 1500);
+        }
+
+        // --- Simple Canvas Confetti ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        let particles = [];
+
+        function fireConfetti() {
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -10,
+                    r: Math.random() * 5 + 2,
+                    d: Math.random() * 5 + 2,
+                    color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+                    tilt: Math.floor(Math.random() * 10) - 10
+                });
+            }
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.d;
+                p.tilt += 1;
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt, p.y);
+                ctx.lineTo(p.x, p.y + p.tilt + p.r);
+                ctx.stroke();
+
+                if (p.y > canvas.height) particles.splice(i, 1);
+            });
+            requestAnimationFrame(drawConfetti);
+        }
+        
+        drawConfetti(); // Start animation loop
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
